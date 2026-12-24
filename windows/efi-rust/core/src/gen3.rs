@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
-//! Opt-in volatile software PCIe Gen3 x16 unlock for TU106 CMP 40HX.
+//! Opt-in volatile software fuse-shadow unlock for TU106 CMP 40HX
+//! (PCIe Gen3 x16, RT/TTU cores, and FLR-persistent SM speed-select).
 //!
 //! Mirrors `linux/preboot/kernel/unlock.c` (`tu_unlock_gen3`) and
 //! `linux/preboot/firmware/prepare.py` (`audit_payload`):
@@ -10,8 +11,10 @@
 //!   `EN_SW_OVERRIDE = 1` (skipping `0xbadf*` and `0xffffffff`), returns SEC2
 //!   and GSP to production mode (`SCP_CTL_STAT.DEBUG_MODE == 0`), clears the
 //!   three Gen3 disable fuse shadows (`0x021250`, `0x02157c`, `0x021580`),
-//!   applies Gen3 XVE/XP_PL/XP3G policy, seeds `LnkCtl2.TLS = 3`, and closes
-//!   all three PLM gates before OS handoff.
+//!   enables `OPT_SM_TTU_EN` (`0x021168`), clears all seven
+//!   `OPT_SM_SPEED_SELECT_*` shadows (`0x0217d4..0x0217ec`), applies Gen3
+//!   XVE/XP_PL/XP3G policy, seeds `LnkCtl2.TLS = 3`, and closes all three PLM
+//!   gates before OS handoff.
 use crate::{
     gen2::{self, Device, Io as Gen2Io, ReadIo as Gen2ReadIo},
     metadata::PAYLOAD_BYTES,
@@ -49,6 +52,8 @@ pub const FUSE_OPT_DEVID_SW_OVR_DIS: u32 = 0x0002_1584;
 pub const FUSE_OPT_SEC_FS_WR_SECURE: u32 = 0x0002_1598;
 pub const FUSE_OPT_DISPLAY_DEFECTIVE: u32 = 0x0002_15d8;
 pub const FUSE_OPT_GSP_DEBUG_DIS: u32 = 0x0002_174c;
+pub const FUSE_OPT_SM_SPEED_SELECT_START: u32 = 0x0002_17d4;
+pub const FUSE_OPT_SM_SPEED_SELECT_COUNT: usize = 7;
 pub const FUSE_OPT_SEC_DISPPLL_WR_SECURE: u32 = 0x0002_1bf8;
 pub const FUSE_CTRL_OPT_DISPLAY: u32 = 0x0002_1804;
 pub const FUSE_CTRL_OPT_DISP_HEAD: u32 = 0x0002_1808;
@@ -544,6 +549,8 @@ pub struct Report {
     pub disable_gen3: u32,
     pub boot_gen23_dis: u32,
     pub boot_gen3_dis: u32,
+    pub sm_ttu_en: u32,
+    pub sm_speed_select_or: u32,
     pub priv_sec_en: u32,
     pub gsp_dbg_dis: u32,
     pub sec2_scp: u32,
@@ -1068,6 +1075,8 @@ pub fn run(
         disable_gen3: 0,
         boot_gen23_dis: 0,
         boot_gen3_dis: 0,
+        sm_ttu_en: 0,
+        sm_speed_select_or: 0,
         priv_sec_en: 0,
         gsp_dbg_dis: 0,
         sec2_scp: 0,
@@ -1163,6 +1172,10 @@ fn execute_body(
         if off == FUSE_OPT_DISABLE_GEN3_SPEED
             || off == FUSE_OPT_PCIE_BOOT_GEN23_DIS
             || off == FUSE_OPT_PCIE_BOOT_GEN3_DIS
+            || off == FUSE_OPT_SM_TTU_EN
+            || (off >= FUSE_OPT_SM_SPEED_SELECT_START
+                && off
+                    < FUSE_OPT_SM_SPEED_SELECT_START + (FUSE_OPT_SM_SPEED_SELECT_COUNT as u32) * 4)
         {
             continue;
         }
@@ -1179,6 +1192,10 @@ fn execute_body(
     io.mmio_write(FUSE_OPT_DISABLE_GEN3_SPEED, 0);
     io.mmio_write(FUSE_OPT_PCIE_BOOT_GEN23_DIS, 0);
     io.mmio_write(FUSE_OPT_PCIE_BOOT_GEN3_DIS, 0);
+    io.mmio_write(FUSE_OPT_SM_TTU_EN, 1);
+    for index in 0..FUSE_OPT_SM_SPEED_SELECT_COUNT as u32 {
+        io.mmio_write(FUSE_OPT_SM_SPEED_SELECT_START + index * 4, 0);
+    }
     io.delay_us(100);
 
     report.shadows_restored = restored;
@@ -1186,6 +1203,12 @@ fn execute_body(
     report.disable_gen3 = io.mmio_read(FUSE_OPT_DISABLE_GEN3_SPEED);
     report.boot_gen23_dis = io.mmio_read(FUSE_OPT_PCIE_BOOT_GEN23_DIS);
     report.boot_gen3_dis = io.mmio_read(FUSE_OPT_PCIE_BOOT_GEN3_DIS);
+    report.sm_ttu_en = io.mmio_read(FUSE_OPT_SM_TTU_EN);
+    let mut ss_or = 0u32;
+    for index in 0..FUSE_OPT_SM_SPEED_SELECT_COUNT as u32 {
+        ss_or |= io.mmio_read(FUSE_OPT_SM_SPEED_SELECT_START + index * 4);
+    }
+    report.sm_speed_select_or = ss_or;
     report.priv_sec_en = io.mmio_read(FUSE_OPT_PRIV_SEC_EN);
     report.gsp_dbg_dis = io.mmio_read(FUSE_OPT_GSP_DEBUG_DIS);
     report.sec2_scp = io.mmio_read(SEC2_SCP_CTL_STAT);
@@ -1199,6 +1222,8 @@ fn execute_body(
         || report.disable_gen3 != 0
         || report.boot_gen23_dis != 0
         || report.boot_gen3_dis != 0
+        || report.sm_ttu_en != 1
+        || report.sm_speed_select_or != 0
         || report.priv_sec_en != 1
         || report.gsp_dbg_dis != 1
         || bad(report.sec2_scp)
