@@ -304,8 +304,8 @@ fn three_gate_payload_matches_pinned_sha256_and_rejects_tampering() {
 fn gen3_unlock_happy_path_restores_shadows_and_closes_gates() {
     let mut hw = FakeHardware::new();
     let snapshot = GateSnapshot {
-        before: [0xffff_ff8f; 3],
-        restore: [0xffff_ff8f; 3],
+        before: [0xffff_ff8f; 4],
+        restore: [0xffff_ff8f; 4],
     };
     let mut shadows = [0u32; FUSE_SHADOW_COUNT];
 
@@ -343,8 +343,8 @@ fn gen3_unlock_happy_path_restores_shadows_and_closes_gates() {
 #[test]
 fn gen3_unlock_closes_gates_on_sense_timeout_and_debug_failure() {
     let snapshot = GateSnapshot {
-        before: [0xffff_ff8f; 3],
-        restore: [0xffff_ff8f; 3],
+        before: [0xffff_ff8f; 4],
+        restore: [0xffff_ff8f; 4],
     };
 
     let mut hw = FakeHardware::new();
@@ -369,8 +369,8 @@ fn gen3_unlock_closes_gates_on_sense_timeout_and_debug_failure() {
 #[test]
 fn gen3_unlock_refuses_nonzero_wdata_and_non_persistent_lcap() {
     let snapshot = GateSnapshot {
-        before: [0xffff_ff8f; 3],
-        restore: [0xffff_ff8f; 3],
+        before: [0xffff_ff8f; 4],
+        restore: [0xffff_ff8f; 4],
     };
     let mut shadows = [0u32; FUSE_SHADOW_COUNT];
 
@@ -397,8 +397,8 @@ fn gen3_unlock_leaves_gen2_only_upstream_port_tls_untouched() {
     hw.port_cfg.insert(0x58 + 0x0c, 0x0045_3d02); // Gen2 max
     hw.port_cfg.insert(0x58 + 0x2c, 0x0000_0006); // 2.5-5GT/s
     let snapshot = GateSnapshot {
-        before: [0xffff_ff8f; 3],
-        restore: [0xffff_ff8f; 3],
+        before: [0xffff_ff8f; 4],
+        restore: [0xffff_ff8f; 4],
     };
     let mut shadows = [0u32; FUSE_SHADOW_COUNT];
 
