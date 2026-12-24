@@ -7980,8 +7980,8 @@ rebar_choose_window(UINTN bri, UINTN bridge_b, UINTN bridge_d, UINTN bridge_f,
               L"upper bound; ignored for placement)\n", root.min, root.max);
 
     anchor = rebar_memmap_top();
-    if (anchor < 0x100000000ULL) /* be conservative below 4 GiB regardless */
-        anchor = 0x100000000ULL;
+    if (anchor < 0x10000000000ULL)
+        anchor = 0x10000000000ULL;
     Print(L"[rebar] search anchor (top of EFI memory map) = 0x%llx "
           L"(bridge's own stock window sits at 0x%llx..0x%llx, %s it)\n",
           anchor, old_base, old_lim,
