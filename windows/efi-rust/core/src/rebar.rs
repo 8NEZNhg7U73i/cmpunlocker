@@ -12,7 +12,7 @@ pub const CFG: u32 = 0x88dcc;
 pub const CONTROL: u32 = 0x88bc0;
 const SELECTOR: u32 = 7;
 const ENABLE: u32 = 0x80000000;
-const HIGH_MMIO: u64 = 0x100000000;
+const HIGH_MMIO: u64 = 0x10000000000;
 const MIN_BAR3_BYTES: u64 = 0x1000;
 const MAX_APERTURES: usize = 8;
 
