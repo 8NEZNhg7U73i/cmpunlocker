@@ -461,5 +461,5 @@ fn diagnostic_root_range_prefers_high_aperture_without_constraining_placement() 
     let mut model = Model::new(0, 0x2000000, 0x800000000);
     let result = rebar::relocate(&mut model, 2);
     assert_eq!(result.outcome, Outcome::Active);
-    assert!(result.base < 0x7fe0000000);
+    assert!(result.base >= 0x10000000000);
 }
