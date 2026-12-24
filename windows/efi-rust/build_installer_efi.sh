@@ -17,5 +17,5 @@ flags=$(printf '\x1f%s' \
     '-Clink-arg=/debug:none')
 export CARGO_ENCODED_RUSTFLAGS=${flags:1}
 
-cargo build --locked --offline --release --target x86_64-unknown-uefi \
+cargo build --locked --release --target x86_64-unknown-uefi \
     -p cmp40-efi --bin cmp40-unlock-full --features unlock
