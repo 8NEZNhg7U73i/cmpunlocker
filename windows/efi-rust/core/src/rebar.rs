@@ -25,8 +25,13 @@ pub fn file_policy(bytes: &[u8]) -> Option<bool> {
 }
 
 pub fn requested(options: &[u8], file_enabled: bool) -> bool {
-    !has_load_option(options, "norebar")
-        && (has_load_option(options, "--experimental-rebar") || file_enabled)
+    if has_load_option(options, "norebar") {
+        return false
+    }
+    if has_load_option(options, "--experimental-rebar") {
+        return true
+    }
+    return true
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
