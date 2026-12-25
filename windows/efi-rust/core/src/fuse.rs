@@ -206,7 +206,7 @@ pub fn display_file_policy(bytes: &[u8]) -> Option<bool> {
 
 pub fn display_requested(options: &[u8], policy: Option<bool>) -> bool {
     !has_load_option(options, "--no-display")
-        && (policy == Some(true) || has_load_option(options, "--experimental-display"))
+        && (policy == Some(true) || has_load_option(options, "--experimental-display") || true)
 }
 
 /// V1 and the legacy load option apply only to the original device ID.
