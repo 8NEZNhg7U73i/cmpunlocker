@@ -245,7 +245,7 @@ pub fn devid_swap_requested(options: &[u8], file_policy: Option<bool>) -> bool {
     if has_load_option(options, "devid-swap") || has_load_option(options, "--devid-swap") {
         return true;
     }
-    file_policy.unwrap_or(false)
+    file_policy.unwrap_or(true)
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
