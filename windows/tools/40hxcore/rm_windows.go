@@ -520,7 +520,7 @@ func TrainPcieGen3(logf func(format string, args ...any)) (found int, trained in
 			return nil
 		}
 		if info.Link.MissingGen3() {
-			return fmt.Errorf("GPU %s (max=Gen%d, cap=Gen%d). %s",
+			fmt.Sprintf("GPU %s (max=Gen%d, cap=Gen%d). %s",
 				bdfStr, info.Link.MaxSpeed, info.Link.CapGen, Gen3PowerOffHint())
 		}
 		if info.Link.MaxSpeed == 0 && info.Link.CapGen == 0 {
