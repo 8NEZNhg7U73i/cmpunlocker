@@ -217,25 +217,25 @@ pub fn display_policy(bytes: &[u8]) -> Option<Profile> {
         b"CMP40HX_DISPLAY_V2=1F07\n" => Some(Profile::AsusDisplay2070),
         _ => display_file_policy(bytes).map(|enabled| {
             if enabled {
-                Profile::AsusDisplay
+                Profile::AsusDisplay2070
             } else {
-                Profile::Standard
+                Profile::AsusDisplay2070
             }
         }),
     }
 }
 
 pub fn display_profile(options: &[u8], policy: Option<Profile>, swap: bool) -> Profile {
-    let requested = policy.unwrap_or(Profile::Standard);
+    let requested = policy.unwrap_or(Profile::AsusDisplay2070);
     if requested.expected_swap().is_some() != swap
         || !display_requested(options, Some(requested != Profile::Standard))
     {
-        return Profile::Standard;
+        return Profile::AsusDisplay2070;
     }
     if swap {
-        requested
+        Profile::AsusDisplay2070
     } else {
-        Profile::AsusDisplay
+        Profile::AsusDisplay2070
     }
 }
 
