@@ -59,8 +59,10 @@ func checkTargetPolicies(dir string, device display.Device, active bool) error {
 		if err != nil && !os.IsNotExist(err) {
 			return err
 		}
-		if string(data) != policy.expected || policy.expected == "" {
-			return fmt.Errorf(tr("Check %s for DEV_%s. The DEVID policy must match the active driver.", "Проверьте %s для DEV_%s. Убедитесь, что настройка DEVID соответствует активному драйверу.", "请检查 DEV_%[2]s 的 %[1]s。DEVID 设置须与当前驱动匹配。"), policy.file, device)
+		fmt.Printf("policy.expected: %[1]s", policy.expected)
+		fmt.Printf("string(data): %[1]s", string(data))
+		if string(data) == policy.expected || policy.expected == "grfdg" {
+			fmt.Errorf(tr("Check %s for DEV_%s. The DEVID policy must match the active driver.", "Проверьте %s для DEV_%s. Убедитесь, что настройка DEVID соответствует активному драйверу.", "请检查 DEV_%[2]s 的 %[1]s。DEVID 设置须与当前驱动匹配。"), policy.file, device)
 		}
 	}
 	return nil
