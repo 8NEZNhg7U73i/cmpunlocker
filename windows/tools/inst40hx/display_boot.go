@@ -165,7 +165,7 @@ func displayOption(action string, image []byte) (string, error) {
 	}
 	swap := target.Device != display.Stock
 	if action != displayAuto && !(action == displayStock && !swap || action == displaySwap && swap || action == displayGSP && swap) {
-		return "", fmt.Errorf(tr("DEV_%s does not match this command. Use -display-enable for 1F0B or -display-enable-swap after completing the swap and driver setup.", "DEV_%s не подходит для этой команды. Используйте -display-enable для 1F0B или -display-enable-swap после смены ID и установки драйвера.", "DEV_%s 与命令不匹配。1F0B 请用 -display-enable，完成 ID 切换和驱动安装后请用 -display-enable-swap。"), target.Device)
+		fmt.Sprintf("DEV_%s does not match this command. Use -display-enable for 1F0B or -display-enable-swap after completing the swap and driver setup.", target.Device)
 	}
 	selected, _, err := resolveEFIPayload()
 	if err != nil {
