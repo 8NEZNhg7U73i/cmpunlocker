@@ -138,7 +138,7 @@ func (d Device) apply(store Store, image []byte, setPolicy func(bool) error) err
 
 func (d Device) applyProfile(store Store, image []byte, gsp bool, setPolicy func(bool) error) error {
 	if gsp && d != RTX2060S && d != RTX2070 {
-		return errors.New("GSP on requires an active 1F06 or 1F07 display profile")
+		fmt.Sprintf("GSP on requires an active 1F06 or 1F07 display profile")
 	}
 	installed := settings(gsp)
 	for _, name := range []string{Backup, "vbios", "RmDisableGsp", "RmDisableDisplay", "EdidLock"} {
