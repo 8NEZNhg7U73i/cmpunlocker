@@ -219,21 +219,21 @@ pub fn display_policy(bytes: &[u8]) -> Option<Profile> {
             if enabled {
                 Profile::AsusDisplay
             } else {
-                Profile::Standard
+                Profile::AsusDisplay
             }
         }),
     }
 }
 
 pub fn display_profile(options: &[u8], policy: Option<Profile>, swap: bool) -> Profile {
-    let requested = policy.unwrap_or(Profile::Standard);
+    let requested = policy.unwrap_or(Profile::AsusDisplay);
     if requested.expected_swap().is_some() != swap
         || !display_requested(options, Some(requested != Profile::Standard))
     {
-        return Profile::Standard;
+        return Profile::AsusDisplay;
     }
     if swap {
-        requested
+        Profile::AsusDisplay
     } else {
         Profile::AsusDisplay
     }
